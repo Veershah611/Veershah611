@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Fleet · Veer Shah</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#0b0f23;--sea:#151d3a;--text:#fff4dc;--dim:#b1b6d6;--mint:#87f2da;--warm:#ff997d}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#302450,transparent 65%),var(--ink);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,96%);margin:auto;padding:clamp(8px,2vw,24px) 0 40px}
+img{width:100%;display:block;border-radius:12px 12px 0 0}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:18px 22px;background:#171d39;border:1px solid #383654;border-radius:0 0 12px 12px}
+strong,h2,button,small,summary,.count,.label,footer{font-family:Consolas,monospace}
+strong,h2,summary{letter-spacing:.08em;font-size:.92rem;text-transform:uppercase}
+h2{margin:0}strong,.count,a{color:var(--mint)}
+p{margin:4px 0 0}
+button{cursor:pointer;border:0;font:inherit;color:inherit;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px;z-index:2}
+#start,#shuffle{padding:10px 16px;font:700 14px Consolas,monospace;border-radius:6px;white-space:nowrap}
+#start{color:#101729;background:var(--mint)}#shuffle{background:#363958}
+#start:hover,#shuffle:hover{filter:brightness(1.14)}
+nav{display:flex;gap:10px}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,6vw,68px);padding:24px 14px}
+.row{padding-left:8%;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:.6fr repeat(7,1fr);gap:4px}
+.cell,.label{display:grid;place-items:center;aspect-ratio:1}
+.label{aspect-ratio:auto;color:var(--dim);font-size:14px;min-height:19px}
+.cell{position:relative;border:1px solid #323b61;border-radius:5px;background:linear-gradient(160deg,#212c50,#17213e);padding:0;font:700 clamp(14px,2vw,22px) Consolas,monospace}
+button.cell:not(:disabled):hover{background:#31516c;border-color:var(--mint);color:var(--mint)}
+button.cell:not(:disabled):hover:after{content:'＋'}
+.cell:disabled{opacity:1;cursor:default}
+.ship{background:#315567;border-color:#629aab;box-shadow:inset 0 0 0 4px #264657}
+.ship:after{content:'';width:50%;height:24%;background:#a9eadb;border-radius:2px}
+.miss{color:#b7bfda;background:#10172d}
+.hit{background:#713852;border-color:#f68680;color:#ffd299}
+.sunk{color:#190f25;background:var(--warm);border-color:#ffd286}
+.fresh{animation:ping .7s ease-out}
+@keyframes ping{0%{box-shadow:0 0 0 2px #fff;transform:scale(.84)}100%{box-shadow:0 0 0 12px transparent}}
+@media(prefers-reduced-motion:reduce){.fresh{animation:none}}
+details,footer{color:var(--dim);padding:12px 16px;font-size:14px}
+details{border:1px solid #323756;border-radius:8px}
+summary{cursor:pointer;color:var(--text);font-size:13px}
+footer{flex-wrap:wrap}a{text-decoration:none}a:hover{text-decoration:underline}
+@media(max-width:680px){header{align-items:flex-start;flex-direction:column;padding:12px}body{font-size:14px}.boards{grid-template-columns:1fr;padding:16px 4px}.grid{gap:3px}section{max-width:420px;width:100%;margin:auto}section+section{max-width:295px}.cell{font-size:17px}footer{font-size:12px}.row{font-size:14px}#start,#shuffle{padding:8px 12px}}
+</style>
+</head>
+<body>
+<main>
+<img src="assets/night-fleet.svg" alt="Night Fleet, a battleship game by Veer Shah">
+<header>
+<div role="status" aria-live="polite"><strong id="turn">Deploy your fleet</strong><p id="message">Shuffle your ships or fire on the enemy grid to begin.</p></div>
+<nav><button id="shuffle">Shuffle fleet</button><button id="start">New game</button></nav>
+</header>
+<div class="boards">
+<section><div class="row"><h2>Enemy waters</h2><span class="count" id="theirs"></span></div><div class="grid" id="target"></div></section>
+<section><div class="row"><h2>Your fleet</h2><span class="count" id="ours"></span></div><div class="grid" id="home"></div></section>
+</div>
+<details><summary>How to play</summary>
+<p>Each captain has three ships, 4, 3 and 2 squares long. They run horizontally or vertically. Pick a square in enemy waters. The bot returns fire after each shot. Sink all three ships first to win.</p>
+<p>• Water &nbsp; × Hit &nbsp; ◆ Sunk &nbsp; ▰ Your ship</p>
+<p>Use the arrow keys to aim and Enter or Space to fire. New game deals both fleets again.</p>
+</details>
+<footer><span>VEER SHAH &nbsp; / &nbsp; NIGHT FLEET</span><a href="https://github.com/Veershah611/Battleship">Original C++ game ↗</a></footer>
+</main>
+<script>
+'use strict';
+const N = 7, sizes = [4,3,2];
+const nameOf = i => 'ABCDEFG'[Math.floor(i/N)] + (i%N + 1);
+const pick = list => list[Math.floor(Math.random()*list.length)];
+const cells = Array.from({length:N*N}, (_,i)=>i);
+function deploy(){
+  const ships = [];
+  for(const length of sizes){
+    const options = [];
+    for(const start of cells) for(const step of [1,N]){
+      const line = Array.from({length},(_,j)=>start+j*step);
+      if(line.at(-1)>=N*N || (step===1 && start%N+length>N)) continue;
+      if(!line.some(i=>ships.some(s=>s.includes(i)))) options.push(line);
+    }
+    ships.push(pick(options));
+  }
+  return {ships,shots:new Set()};
+}
+function stateAt(board,i,reveal=false){
+  const ship = board.ships.find(s=>s.includes(i));
+  if(!board.shots.has(i)) return reveal && ship ? 'ship' : 'water';
+  if(!ship) return 'miss';
+  return ship.every(j=>board.shots.has(j)) ? 'sunk' : 'hit';
+}
+const remaining = board => board.ships.filter(s=>s.some(i=>!board.shots.has(i))).length;
+function shoot(board,i){
+  if(!Number.isInteger(i) || i<0 || i>=N*N || board.shots.has(i)) return null;
+  board.shots.add(i);
+  return stateAt(board,i);
+}
+function botAim(board){
+  const available = cells.filter(i=>!board.shots.has(i));
+  const touched = [...board.shots].filter(i=>stateAt(board,i)==='hit');
+  const adjacent = available.filter(i=>touched.some(j=>
+    Math.abs(i%N-j%N)+Math.abs(Math.floor(i/N)-Math.floor(j/N))===1));
+  return pick(adjacent.length ? adjacent : available);
+}
+const $ = id=>document.getElementById(id);
+let ours, theirs, timer, phase, cursor, lastEnemy, lastHome;
+function start(){
+  clearTimeout(timer);
+  ours=deploy(); theirs=deploy(); cursor=0;
+  phase='ready'; lastEnemy=lastHome=-1;
+  update('Deploy your fleet','Shuffle your ships or fire on the enemy grid to begin.');
+}
+function update(title,text){
+  $('turn').textContent=title;
+  $('message').textContent=text;
+  $('shuffle').hidden=phase!=='ready';
+  $('start').textContent=phase==='over'?'Play again':'New game';
+  $('theirs').textContent=remaining(theirs)+' afloat';
+  $('ours').textContent=remaining(ours)+' afloat';
+  draw('target',theirs,false);draw('home',ours,true);
+}
+function draw(id,board,own){
+  const grid=$(id);
+  if(!grid.children.length){
+    for(let r=-1;r<N;r++)for(let c=-1;c<N;c++){
+      const label=r<0||c<0;
+      const e=document.createElement(label||own?'span':'button');
+      if(label){e.className='label';e.textContent=r<0?(c<0?'':c+1):'ABCDEFG'[r]}
+      else{
+        const i=r*N+c;
+        e.id=id+i;
+        if(!own){
+          e.onclick=()=>fire(i);
+          e.onkeydown=event=>{
+            const step={ArrowRight:1,ArrowLeft:-1,ArrowUp:N*N-N,ArrowDown:N}[event.key];
+            if(!step)return;
+            event.preventDefault();
+            let j=i;
+            for(let k=0;k<N*N;k++){
+              j=(j+step+N*N)%(N*N);
+              if(!$('target'+j).disabled){$('target'+j).focus();break}
+            }
+          };
+        }else e.setAttribute('role','img');
+      }
+      grid.appendChild(e);
+    }
+  }
+  for(const i of cells){
+    const el=$(id+i), v=stateAt(board,i,own||phase==='over');
+    el.className='cell '+v+((own?lastHome:lastEnemy)===i?' fresh':'');
+    el.textContent=({hit:'×',miss:'•',sunk:'◆'})[v]||'';
+    el.setAttribute('aria-label',nameOf(i)+' '+(v==='water'?'untested':v));
+    if(!own)el.disabled=board.shots.has(i)||phase==='over'||phase==='bot';
+  }
+}
+function fire(i){
+  if(phase!=='ready'&&phase!=='play')return;
+  const result=shoot(theirs,i);
+  if(!result)return;
+  lastEnemy=i;cursor=i;
+  const report='You fired at '+nameOf(i)+' · '+result+'.';
+  if(!remaining(theirs)){
+    phase='over';update('Victory in '+theirs.shots.size+' shots',report+' The sea is clear.');return;
+  }
+  phase='bot';update('Return fire incoming',report);
+  timer=setTimeout(()=>{
+    lastHome=botAim(ours);
+    const reply=shoot(ours,lastHome);
+    phase=remaining(ours)?'play':'over';
+    update(phase==='over'?'Your fleet has sunk':'Your turn · '+(theirs.shots.size+1),
+      report+' Bot fired at '+nameOf(lastHome)+' · '+reply+'.');
+    if(phase==='play'&&document.activeElement===document.body){
+      for(let j=1;j<=N*N;j++){
+        const candidate=$('target'+((cursor+j)%(N*N)));
+        if(!candidate.disabled){candidate.focus({preventScroll:true});break}
+      }
+    }
+  },650);
+}
+$('shuffle').onclick=()=>{if(phase==='ready'){ours=deploy();update('Fleet repositioned','Choose your first target.')}};
+$('start').onclick=start;
+start();
+</script>
+</body>
+</html>
