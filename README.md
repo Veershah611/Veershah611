@@ -7,16 +7,46 @@
   <a href="#night-fleet"><b>Play Battleship ↓</b></a>
 </p>
 
-I'm **Veer**, a computer science student at **Nirma University** in Ahmedabad. I write C++ and Python. I built a Battleship game for the terminal. Now you can play a round right here.
+<img align="right" src="./assets/desk.svg" width="22%" alt="A pixel computer, a cricket bat and ball, and headphones playing an old favourite.">
+
+### Hey, I'm Veer Shah.
+
+I study Computer Science and Engineering at **Nirma University** in Ahmedabad. My favourite kind of problem starts with me asking, **“Wait, you do that by hand every day?”**
+
+I’ll happily spend a weekend turning a seven-step chore into one click. Then I’ll spend Monday wondering if we even need the click.
+
+I work mostly in **C++ and Python**. I like hunting down slow code and making interfaces feel obvious on the first try. On campus, I run the website for our **IEEE ITSS** chapter and help organise events.
+
+Away from the keyboard, I follow sports, play cricket and listen to old classics. I’d go pro at sleeping, but the trials are at 7 a.m.
+
+<details>
+<summary><b>Restore 37 tabs?</b></summary>
+<p>I like my interfaces clean. My browser has other plans.</p>
+<p>I love learning about pretty much anything. Here’s how one innocent search can go.</p>
+<p><code>01</code> How do I make this query faster?<br>
+<code>12</code> Why does a cricket ball swing?<br>
+<code>36</code> How does a record player turn grooves into music?<br>
+<code>37</code> Where did I put the query?</p>
+<p><a href="https://en.wikipedia.org/wiki/Special:Random">Open tab 38 ↗</a></p>
+</details>
+
+<details>
+<summary><b>Why is it always 6:11 in the banner?</b></summary>
+<p>It’s the <b>611</b> in <a href="https://github.com/Veershah611">@Veershah611</a>. The sun never sets, the metro keeps running and the cat on the railing has a second job.</p>
+</details>
+
+I originally built [Battleship in C++](https://github.com/Veershah611/Battleship) for the terminal. Then I found out you could put a game in a README. So much for keeping things simple.
 
 <a name="night-fleet"></a>
 <img src="./assets/night-fleet.svg" width="100%" alt="Night Fleet · A Battleship game">
 
-**Sink two ships in ten shots.** Open a coordinate to fire and leave it open. One ship spans three squares and the other spans two. Both run horizontally or vertically. Find all five 💥 before you hit water 🌊 six times.
+**Sink two ships in ten shots.** One is three squares long and the other is two. They run horizontally or vertically. Open a coordinate to fire and leave it open to keep score.
+
+Each hit 💥 reveals a letter. Read the five letters in board order, left to right and top to bottom, to learn the name of the cat on the railing.
 
 <details>
-<summary>Use sonar for a hint</summary>
-<p>Two rows are empty. Row B has three hits. Column 4 also has three.</p>
+<summary>Ping the sonar for a hint</summary>
+<p>Two rows are empty. Row B and column 4 each contain three hits.</p>
 </details>
 
 <table align="center">
@@ -30,9 +60,9 @@ I'm **Veer**, a computer science student at **Nirma University** in Ahmedabad. I
 </tr>
 <tr>
 <td align="center" width="94"><details><summary>B1</summary>🌊</details></td>
-<td align="center" width="94"><details><summary>B2</summary>💥</details></td>
-<td align="center" width="94"><details><summary>B3</summary>💥</details></td>
-<td align="center" width="94"><details><summary>B4</summary>💥</details></td>
+<td align="center" width="94"><details><summary>B2</summary>💥 <b>P</b></details></td>
+<td align="center" width="94"><details><summary>B3</summary>💥 <b>I</b></details></td>
+<td align="center" width="94"><details><summary>B4</summary>💥 <b>X</b></details></td>
 <td align="center" width="94"><details><summary>B5</summary>🌊</details></td>
 </tr>
 <tr>
@@ -46,30 +76,20 @@ I'm **Veer**, a computer science student at **Nirma University** in Ahmedabad. I
 <td align="center" width="94"><details><summary>D1</summary>🌊</details></td>
 <td align="center" width="94"><details><summary>D2</summary>🌊</details></td>
 <td align="center" width="94"><details><summary>D3</summary>🌊</details></td>
-<td align="center" width="94"><details><summary>D4</summary>💥</details></td>
+<td align="center" width="94"><details><summary>D4</summary>💥 <b>E</b></details></td>
 <td align="center" width="94"><details><summary>D5</summary>🌊</details></td>
 </tr>
 <tr>
 <td align="center" width="94"><details><summary>E1</summary>🌊</details></td>
 <td align="center" width="94"><details><summary>E2</summary>🌊</details></td>
 <td align="center" width="94"><details><summary>E3</summary>🌊</details></td>
-<td align="center" width="94"><details><summary>E4</summary>💥</details></td>
+<td align="center" width="94"><details><summary>E4</summary>💥 <b>L</b></details></td>
 <td align="center" width="94"><details><summary>E5</summary>🌊</details></td>
 </tr>
 </tbody>
 </table>
 
-<p align="center"><a href="https://github.com/Veershah611/Veershah611/archive/refs/heads/main.zip"><b>Download the 7×7 bot game</b></a> &nbsp; · &nbsp; <a href="https://github.com/Veershah611/Battleship">Original C++ game</a></p>
-
-The board above is fixed. For a fresh fleet each round, unzip the download and open <code>index.html</code> in your browser.
-
-## Selected projects
-
-- **[PayGuard](https://github.com/Veershah611/PayGuard)** · A C++ payment engine that keeps each card's transactions in order across worker threads. The [concurrency test](https://github.com/Veershah611/PayGuard/blob/main/tests/test_concurrency.cpp) compares parallel and sequential runs on 60,000 transactions.
-- **[GeoSite IQ](https://github.com/Veershah611/GeoSite)** · Where would you put an EV charger in Ahmedabad? Compare sites using OpenStreetMap data, nearby infrastructure and travel times.
-- **[Smart Expense Tracker](https://github.com/Veershah611/SmartExpenseTracker)** · Ask “How much did I spend on food last month?” offline. SQLite stores the transactions and a local language model answers your questions.
-
 <details>
-<summary>Why 6:11?</summary>
-<p>It's the last three digits of <a href="https://github.com/Veershah611">@Veershah611</a>. Give the metro a few seconds to cross the river.</p>
+<summary>Found all five letters? Collect your boarding pass.</summary>
+<p align="center"><img src="./assets/boarding-pass.svg" width="600" alt="Your Night Fleet boarding pass. Captain Pixel, the cat from the riverfront, welcomes you aboard at 6:11 PM."></p>
 </details>
